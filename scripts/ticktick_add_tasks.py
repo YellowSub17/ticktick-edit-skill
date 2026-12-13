@@ -4,7 +4,9 @@
 Setup:
   1. Register an app at the TickTick developer site and complete OAuth to get
      an access token for your own account.
-  2. export TICKTICK_TOKEN="your-access-token"
+  2. Save the token in a file named API_KEY in the skill's root folder (one
+     level above scripts/). That file must stay out of Git. Alternatively,
+     export TICKTICK_TOKEN="your-access-token", which takes priority.
 
 Usage:
   python3 ticktick_add_tasks.py tasks.json                  # create tasks
@@ -34,6 +36,21 @@ from zoneinfo import ZoneInfo
 API_URL = "https://api.ticktick.com/open/v1/task"
 LOCAL_TZ = ZoneInfo("Europe/Stockholm")
 PRIORITY = {"none": 0, "low": 1, "medium": 3, "high": 5}
+
+
+SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KEY_FILE = os.path.join(SKILL_ROOT, "API_KEY")
+
+
+def load_token():
+    """Return the token from TICKTICK_TOKEN, or from the API_KEY file if unset."""
+    token = os.environ.get("TICKTICK_TOKEN", "").strip()
+    if token:
+        return token
+    if os.path.isfile(KEY_FILE):
+        with open(KEY_FILE, encoding="utf-8") as f:
+            return f.read().strip()
+    return ""
 
 
 def due_to_api(value):
@@ -83,9 +100,9 @@ def main():
     with open(args.tasks_file, encoding="utf-8") as f:
         tasks = json.load(f)
 
-    token = os.environ.get("TICKTICK_TOKEN")
+    token = load_token()
     if not args.dry_run and not token:
-        sys.exit("Set TICKTICK_TOKEN first (or use --dry-run).")
+        sys.exit("No token found. Put it in API_KEY in the skill folder or set TICKTICK_TOKEN (or use --dry-run).")
 
     failures = 0
     for task in tasks:

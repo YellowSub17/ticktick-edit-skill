@@ -1,5 +1,5 @@
 ---
-name: ticktick-task-writing
+name: ticktick-edit-skill
 description: Write tasks for TickTick, either as a tasks file for the bundled script that adds them through TickTick's Open API, or as one-line-per-task text for pasting. Use when the user wants tasks, to-dos or habits added to or written for TickTick.
 ---
 
@@ -34,7 +34,7 @@ Pasting is unreliable: dates and #tags in pasted text were not turned into due d
    - `python3 scripts/ticktick_add_tasks.py tasks.json --dry-run` to preview
    - `python3 scripts/ticktick_add_tasks.py tasks.json` to add the tasks
    - Add `--project-id ID` to put them in one list. Without it, tasks go to Inbox.
-3. The script needs `TICKTICK_TOKEN` set to an OAuth access token for the user's own account. Never ask the user for their TickTick password, and never write it into a file.
+3. The script needs an OAuth access token for the user's own account, read from `API_KEY` in the skill's root folder, or from `TICKTICK_TOKEN` if that is set. `API_KEY` is git-ignored and must never be committed, printed or pasted into chat. Never ask the user for their TickTick password.
 4. The API details (endpoint, field names, token setup) are unverified. If a run fails, read the error the script prints and check TickTick's developer documentation before changing the script.
 
 ## Fallback: paste one task per line
