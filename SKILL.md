@@ -11,7 +11,7 @@ Use this when the user wants tasks added to TickTick, wants to see their lists a
 
 Pasting is unreliable: dates and #tags in pasted text were not turned into due dates or tags. Use the bundled script when the user wants lists, sections, dates, priorities or tags to be set.
 
-1. Write a JSON file (a list of objects). Only `title` is required:
+1. Write the task list as a JSON array. The script reads it from standard input, so the agent doesn't need to create a file. Only `title` is required:
 
 ```json
 [
@@ -42,9 +42,21 @@ Pasting is unreliable: dates and #tags in pasted text were not turned into due d
    - A task without a `list` goes to `--project-id` if given, otherwise to Inbox.
    - The script prints a note whenever a task falls back, so the result is visible.
 
-3. Tell the user to run, from the skill folder:
-   - `python3 scripts/ticktick_add_tasks.py tasks.json --dry-run` to preview
-   - `python3 scripts/ticktick_add_tasks.py tasks.json` to add the tasks
+3. The sandbox can't reach TickTick, so don't try to run the script. Instead, give the user one command to paste into a terminal in the skill folder. Use a quoted heredoc so the JSON goes in unchanged. Show the dry run first, then the real run:
+
+```
+python3 scripts/ticktick_add_tasks.py --dry-run <<'EOF'
+[ ...the JSON array... ]
+EOF
+```
+
+```
+python3 scripts/ticktick_add_tasks.py <<'EOF'
+[ ...the same JSON array... ]
+EOF
+```
+
+   Tell the user what to expect, such as which section each task should land in and any fallback notes.
 4. The script needs an OAuth access token for the user's own account, read from `API_KEY` in the skill's root folder, or from `TICKTICK_TOKEN` if that is set. `API_KEY` is git-ignored and must never be committed, printed or pasted into chat. Never ask the user for their TickTick password.
 5. If a run fails, the script prints the HTTP status and TickTick's error. Use that to fix the problem before changing the script.
 

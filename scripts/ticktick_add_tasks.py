@@ -9,9 +9,15 @@ Setup:
      export TICKTICK_TOKEN="your-access-token", which takes priority.
 
 Usage:
-  python3 ticktick_add_tasks.py tasks.json                  # create tasks
-  python3 ticktick_add_tasks.py tasks.json --dry-run        # show what would be sent
-  python3 ticktick_add_tasks.py tasks.json --project-id ID  # default list for tasks without "list"
+  python3 ticktick_add_tasks.py tasks.json                  # create tasks from a file
+  python3 ticktick_add_tasks.py < tasks.json                # or read the JSON from standard input
+  python3 ticktick_add_tasks.py --dry-run < tasks.json      # show what would be sent
+  python3 ticktick_add_tasks.py --project-id ID < tasks.json  # default list for tasks without "list"
+
+Pasting the JSON inline with a heredoc avoids saving a file:
+  python3 ticktick_add_tasks.py <<'EOF'
+  [{"title": "Sugar", "list": "Shopping", "section": "General"}]
+  EOF
 
 tasks.json is a list of objects. Only "title" is required:
   [
@@ -200,13 +206,17 @@ def resolve_task(task, default_project_id, resolver):
 
 def main():
     parser = argparse.ArgumentParser(description="Add tasks to TickTick.")
-    parser.add_argument("tasks_file", help="JSON file containing a list of tasks")
+    parser.add_argument("tasks_file", nargs="?", default="-",
+                        help="JSON file with a list of tasks, or '-' (the default) to read from standard input")
     parser.add_argument("--project-id", help="default list ID for tasks without a \"list\" field")
     parser.add_argument("--dry-run", action="store_true", help="print requests without creating tasks")
     args = parser.parse_args()
 
-    with open(args.tasks_file, encoding="utf-8") as f:
-        tasks = json.load(f)
+    if args.tasks_file == "-":
+        tasks = json.load(sys.stdin)
+    else:
+        with open(args.tasks_file, encoding="utf-8") as f:
+            tasks = json.load(f)
 
     token = load_token()
     if not args.dry_run and not token:
